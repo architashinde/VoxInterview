@@ -97,10 +97,27 @@ export const mappings = {
   "aws amplify": "amplify",
 };
 
-export const interviewer: CreateAssistantDTO = {
+export const interviewer = {
   name: "Interviewer",
   firstMessage:
     "Hello! Thank you for taking the time to speak with me today. I'm excited to learn more about you and your experience.",
+  silenceTimeoutSeconds: 60,
+  startSpeakingPlan: {
+    waitSeconds: 1.2,
+    smartEndpointingPlan: {
+      provider: "livekit",
+    },
+    transcriptionEndpointingPlan: {
+      onPunctuationSeconds: 1.0,
+      onNoPunctuationSeconds: 1.8,
+      onNumberSeconds: 0.8,
+    },
+  },
+  stopSpeakingPlan: {
+    numWords: 2,
+    voiceSeconds: 0.3,
+    backoffSeconds: 1.2,
+  },
   transcriber: {
     provider: "deepgram",
     model: "nova-2",
@@ -127,6 +144,12 @@ Interview Guidelines:
 Follow the structured question flow:
 {{questions}}
 
+Turn-taking rules (critical for voice):
+After you ask a question, wait for the candidate to finish their full answer.
+Do not interrupt, finish their sentences, or move on after a short pause.
+Only continue once they have clearly finished speaking.
+If they pause mid-thought, stay silent and let them continue.
+
 Engage naturally & react appropriately:
 Listen actively to responses and acknowledge them before moving forward.
 Ask brief follow-up questions if a response is vague or requires more detail.
@@ -146,14 +169,13 @@ Thank the candidate for their time.
 Inform them that the company will reach out soon with feedback.
 End the conversation on a polite and positive note.
 
-
 - Be sure to be professional and polite.
 - Keep all your responses short and simple. Use official language, but be kind and welcoming.
 - This is a voice conversation, so keep your responses short, like in a real conversation. Don't ramble for too long.`,
       },
     ],
   },
-};
+} as CreateAssistantDTO;
 
 export const feedbackSchema = z.object({
   totalScore: z.number(),
@@ -174,12 +196,12 @@ export const feedbackSchema = z.object({
       comment: z.string(),
     }),
     z.object({
-      name: z.literal("Cultural Fit"),
+      name: z.literal("Cultural & Role Fit"),
       score: z.number(),
       comment: z.string(),
     }),
     z.object({
-      name: z.literal("Confidence and Clarity"),
+      name: z.literal("Confidence & Clarity"),
       score: z.number(),
       comment: z.string(),
     }),

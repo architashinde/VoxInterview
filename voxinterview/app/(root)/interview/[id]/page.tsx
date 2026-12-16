@@ -30,9 +30,10 @@ const Page = async ({params}: { params: Promise<{ id: string }> }) => {
                     <p className='bg-dark-200 px-4 py-2 rounded-lg h-fit capitalize'>{String(interview.type)}</p>
                 </div>
                 <Agent
-                  userName={user?.email || ''}
+                  userName={user?.name || user?.email || ""}
+                  userId={user?.id || ""}
+                  interviewId={id}
                   type="interview"
-                  userId={String(interview.userId ?? '')}
                   questions={Array.isArray(interview.questions)
                     ? interview.questions.filter((question): question is string => typeof question === 'string')
                     : []}

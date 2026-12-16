@@ -9,7 +9,11 @@ const Page = async () => {
         <h3>
             Interview Generation
         </h3>
-        <Agent userName={user?.displayName ?? ""} userId={user?.uid ?? ""} type="generate"/>
+        <Agent
+          userName={user?.name || user?.email || ""}
+          userId={user?.id || ""}
+          type="generate"
+        />
        </>
     )
 }

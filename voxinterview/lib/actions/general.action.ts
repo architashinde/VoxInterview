@@ -66,7 +66,12 @@ export async function getInterviewById(id: string): Promise<Interview | null> {
           .doc(id)
           .get();
 
-    return interview.data() as Interview | null;
+    if(!interview.exists) return null;
+
+    return {
+     id: interview.id,
+     ...interview.data(),
+    } as Interview;
 }
 
 export async function createFeedback(params:CreateFeedbackParams) {
@@ -74,9 +79,10 @@ export async function createFeedback(params:CreateFeedbackParams) {
 
     try{
           const formattedTranscript = transcript
-            .split('\n')
+            .split("\n")
+            .filter(Boolean)
             .map((sentence) => `-${sentence}\n`)
-            .join('');
+            .join("\n");
 
             const {object:{totalScore, categoryScores, strengths, areasForImprovement, finalAssessment}} = await generateObject({
                 model: google('gemini-2.0-flash-001'),

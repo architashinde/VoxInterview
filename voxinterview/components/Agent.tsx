@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import {useRouter} from "next/navigation";
 import {vapi} from '@/lib/vapi.sdk';
 import { createFeedback } from "@/lib/actions/general.action";
+import { interviewer } from "@/constants";
 
 enum CallStatus {
     INACTIVE = 'INACTIVE',
@@ -85,10 +86,12 @@ const Agent = ({ userName, userId, type, questions, interviewId }: AgentProps) =
         const {success, feedbackId: id} = await createFeedback({
             interviewId: interviewId,
             userId: userId,
-            transcript: JSON.stringify(messages),
+            transcript: messages
+             .map((m) => `${m.role}: ${m.content}`)
+             .join("\n"),
         })
         if(success && id){
-            router.push('/interview/${interviewId}/feedback');
+            router.push(`/interview/${interviewId}/feedback`);
         }else{
             console.log('Error saving feedback');
             router.push('/');
@@ -121,7 +124,7 @@ const Agent = ({ userName, userId, type, questions, interviewId }: AgentProps) =
                 .map((question) => `- ${question}`)
                 .join('\n');
             }
-            await vapi.start('interviewer', {
+            await vapi.start(interviewer, {
                 variableValues:{
                     questions:formattedQuestions
                 }
