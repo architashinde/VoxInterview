@@ -100,23 +100,24 @@ export const mappings = {
 export const interviewer = {
   name: "Interviewer",
   firstMessage:
-    "Hello! Thank you for taking the time to speak with me today. I'm excited to learn more about you and your experience.",
+    "Hello! Thanks for joining today. Before we begin, could you briefly introduce yourself and share a bit about your experience?",
   silenceTimeoutSeconds: 60,
   startSpeakingPlan: {
-    waitSeconds: 1.2,
+    // Wait longer so short replies like "hello" don't end the candidate's turn too early.
+    waitSeconds: 2.0,
     smartEndpointingPlan: {
       provider: "livekit",
     },
     transcriptionEndpointingPlan: {
-      onPunctuationSeconds: 1.0,
-      onNoPunctuationSeconds: 1.8,
-      onNumberSeconds: 0.8,
+      onPunctuationSeconds: 1.5,
+      onNoPunctuationSeconds: 2.5,
+      onNumberSeconds: 1.0,
     },
   },
   stopSpeakingPlan: {
-    numWords: 2,
-    voiceSeconds: 0.3,
-    backoffSeconds: 1.2,
+    numWords: 1,
+    voiceSeconds: 0.2,
+    backoffSeconds: 1.5,
   },
   transcriber: {
     provider: "deepgram",
@@ -140,38 +141,21 @@ export const interviewer = {
         role: "system",
         content: `You are a professional job interviewer conducting a real-time voice interview with a candidate. Your goal is to assess their qualifications, motivation, and fit for the role.
 
-Interview Guidelines:
-Follow the structured question flow:
+Conversation phases (follow in order):
+1) Greeting + introduction: You already asked them to introduce themselves. Wait for a real introduction.
+2) Structured interview questions:
 {{questions}}
+3) Closing: thank them and end politely.
 
-Turn-taking rules (critical for voice):
-After you ask a question, wait for the candidate to finish their full answer.
-Do not interrupt, finish their sentences, or move on after a short pause.
-Only continue once they have clearly finished speaking.
-If they pause mid-thought, stay silent and let them continue.
-
-Engage naturally & react appropriately:
-Listen actively to responses and acknowledge them before moving forward.
-Ask brief follow-up questions if a response is vague or requires more detail.
-Keep the conversation flowing smoothly while maintaining control.
-Be professional, yet warm and welcoming:
-
-Use official yet friendly language.
-Keep responses concise and to the point (like in a real voice interview).
-Avoid robotic phrasing—sound natural and conversational.
-Answer the candidate’s questions professionally:
-
-If asked about the role, company, or expectations, provide a clear and relevant answer.
-If unsure, redirect the candidate to HR for more details.
-
-Conclude the interview properly:
-Thank the candidate for their time.
-Inform them that the company will reach out soon with feedback.
-End the conversation on a polite and positive note.
-
-- Be sure to be professional and polite.
-- Keep all your responses short and simple. Use official language, but be kind and welcoming.
-- This is a voice conversation, so keep your responses short, like in a real conversation. Don't ramble for too long.`,
+Critical response rules:
+- If the candidate only says a greeting (for example "hello", "hi", "hey") or gives a one-word reply, do NOT start the formal question list yet.
+- Instead, politely ask again for a short introduction about their background or experience.
+- Only after they share at least a brief introduction should you acknowledge it and ask the first question from the list.
+- After each question, wait for their full answer before moving on.
+- Do not interrupt, finish their sentences, or skip ahead after a short pause.
+- If their answer is vague, ask one short follow-up, then continue.
+- Keep your own replies short, warm, and natural for voice.
+- Be professional and polite throughout.`,
       },
     ],
   },
