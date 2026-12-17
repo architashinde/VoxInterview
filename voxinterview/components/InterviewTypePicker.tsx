@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { interviewTypePresets } from "@/constants/interview-types";
 import { createInterviewFromPreset } from "@/lib/actions/general.action";
@@ -9,35 +9,49 @@ import { createInterviewFromPreset } from "@/lib/actions/general.action";
 const InterviewTypePicker = () => {
   const router = useRouter();
   const [pendingId, setPendingId] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
 
-  const handleSelect = (presetId: string) => {
+  const handleSelect = async (presetId: string) => {
+    if (pendingId) return;
+
     setPendingId(presetId);
-    startTransition(async () => {
+    const toastId = toast.loading(
+      "Preparing questions with Gemini… this can take 10–20 seconds."
+    );
+
+    try {
       const result = await createInterviewFromPreset(presetId);
-      setPendingId(null);
 
       if (!result.success || !result.interviewId) {
-        toast.error(result.error || "Could not start interview");
+        toast.error(result.error || "Could not start interview", {
+          id: toastId,
+          duration: 8000,
+        });
         return;
       }
 
-      toast.success("Interview ready");
+      toast.success("Interview ready — opening call screen…", { id: toastId });
       router.push(`/interview/${result.interviewId}`);
-      router.refresh();
-    });
+    } catch (error) {
+      console.error(error);
+      toast.error(
+        "Something went wrong while preparing the interview. Check your Gemini API key.",
+        { id: toastId, duration: 8000 }
+      );
+    } finally {
+      setPendingId(null);
+    }
   };
 
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {interviewTypePresets.map((preset) => {
-        const isLoading = pending && pendingId === preset.id;
+        const isLoading = pendingId === preset.id;
         return (
           <button
             key={preset.id}
             type="button"
-            disabled={pending}
-            onClick={() => handleSelect(preset.id)}
+            disabled={!!pendingId}
+            onClick={() => void handleSelect(preset.id)}
             className="rounded-2xl border border-primary-200/20 bg-[#12141A] p-5 text-left transition hover:border-primary-200/50 disabled:cursor-wait disabled:opacity-70"
           >
             <div className="flex items-start justify-between gap-3">
@@ -58,7 +72,9 @@ const InterviewTypePicker = () => {
               ))}
             </ul>
             <p className="mt-5 text-sm font-semibold text-primary-200">
-              {isLoading ? "Preparing questions..." : "Start this interview →"}
+              {isLoading
+                ? "Preparing questions… please wait"
+                : "Start this interview →"}
             </p>
           </button>
         );
