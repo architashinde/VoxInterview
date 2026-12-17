@@ -1,28 +1,31 @@
-import { getCurrentUser } from '@/lib/actions/auth.action';
-import { getFeedbackByInterviewId, getInterviewById } from '@/lib/actions/general.action';
-import { redirect } from 'next/navigation';
-import React from 'react';
+import { getCurrentUser } from "@/lib/actions/auth.action";
+import {
+  getFeedbackByInterviewId,
+  getInterviewById,
+} from "@/lib/actions/general.action";
+import { redirect } from "next/navigation";
+import React from "react";
 import dayjs from "dayjs";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import BackButton from "@/components/BackButton";
 
-const Feedback = async ({params}: {params: Promise<{id: string}>}) => {
-    const {id} = await params;
-    const user = await getCurrentUser();
-    const interview = await getInterviewById(id);
-    if(!interview) redirect ('/');
-    if(!user) redirect ('/');
+const Feedback = async ({ params }: { params: Promise<{ id: string }> }) => {
+  const { id } = await params;
+  const user = await getCurrentUser();
+  const interview = await getInterviewById(id);
+  if (!interview) redirect("/");
+  if (!user) redirect("/");
 
-    const feedback = await getFeedbackByInterviewId({
-        interviewId:id,
-        userId: user.uid,
-    });
+  const feedback = await getFeedbackByInterviewId({
+    interviewId: id,
+    userId: user.id,
+  });
 
-    console.log(feedback);
-
-    return(
-       <section className="section-feedback">
+  return (
+    <section className="section-feedback">
+      <BackButton href="/" label="Back to dashboard" />
       <div className="flex flex-row justify-center">
         <h1 className="text-4xl font-semibold">
           Feedback on the Interview -{" "}
@@ -32,24 +35,26 @@ const Feedback = async ({params}: {params: Promise<{id: string}>}) => {
 
       <div className="flex flex-row justify-center ">
         <div className="flex flex-row gap-5">
-          {/* Overall Impression */}
           <div className="flex flex-row gap-2 items-center">
             <Image src="/star.png" width={22} height={22} alt="star" />
             <p>
               Overall Impression:{" "}
               <span className="text-primary-200 font-bold">
-                {feedback?.totalScore != null ? String(feedback.totalScore) : "N/A"}
+                {feedback?.totalScore != null
+                  ? String(feedback.totalScore)
+                  : "N/A"}
               </span>
               /100
             </p>
           </div>
 
-          {/* Date */}
           <div className="flex flex-row gap-2">
             <Image src="/calendar.svg" width={22} height={22} alt="calendar" />
             <p>
               {feedback?.createdAt
-                ? dayjs(feedback.createdAt as unknown as string).format("MMM D, YYYY h:mm A")
+                ? dayjs(feedback.createdAt as unknown as string).format(
+                    "MMM D, YYYY h:mm A"
+                  )
                 : "N/A"}
             </p>
           </div>
@@ -58,36 +63,42 @@ const Feedback = async ({params}: {params: Promise<{id: string}>}) => {
 
       <hr />
 
-      <p>{feedback?.finalAssessment != null ? String(feedback.finalAssessment) : ""}</p>
+      <p>
+        {feedback?.finalAssessment != null
+          ? String(feedback.finalAssessment)
+          : ""}
+      </p>
 
-      {/* Interview Breakdown */}
       <div className="flex flex-col gap-4">
         <h2>Breakdown of the Interview:</h2>
-        {Array.isArray(feedback?.categoryScores) && feedback.categoryScores.map((category, index) => (
-          <div key={index}>
-            <p className="font-bold">
-              {index + 1}. {category.name} ({category.score}/100)
-            </p>
-            <p>{category.comment}</p>
-          </div>
-        ))}
+        {Array.isArray(feedback?.categoryScores) &&
+          feedback.categoryScores.map((category, index) => (
+            <div key={index}>
+              <p className="font-bold">
+                {index + 1}. {category.name} ({category.score}/100)
+              </p>
+              <p>{category.comment}</p>
+            </div>
+          ))}
       </div>
 
       <div className="flex flex-col gap-3">
         <h3>Strengths</h3>
         <ul>
-          {Array.isArray(feedback?.strengths) && feedback.strengths.map((strength: string, index: number) => (
-            <li key={index}>{strength}</li>
-          ))}
+          {Array.isArray(feedback?.strengths) &&
+            feedback.strengths.map((strength: string, index: number) => (
+              <li key={index}>{strength}</li>
+            ))}
         </ul>
       </div>
 
       <div className="flex flex-col gap-3">
         <h3>Areas for Improvement</h3>
         <ul>
-          {Array.isArray(feedback?.areasForImprovement) && feedback.areasForImprovement.map((area, index) => (
-            <li key={index}>{area}</li>
-          ))}
+          {Array.isArray(feedback?.areasForImprovement) &&
+            feedback.areasForImprovement.map((area, index) => (
+              <li key={index}>{area}</li>
+            ))}
         </ul>
       </div>
 
@@ -113,7 +124,6 @@ const Feedback = async ({params}: {params: Promise<{id: string}>}) => {
       </div>
     </section>
   );
-}
+};
 
 export default Feedback;
-
